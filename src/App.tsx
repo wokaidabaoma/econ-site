@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import './App.css';
+import SelectorApp from './components/SelectorApp';
+import Sidebar from './components/Sidebar';
+import ArticleView from './components/ArticleView';
+import FavoritesPage from './components/FavoritesPage';
+import ApplicationTracker from './components/ApplicationTracker';
+import EnhancedApplicationTracker from './components/EnhancedApplicationTracker';
+import ErrorBoundary from './components/ErrorBoundary';
+import { Analytics } from '@vercel/analytics/react';
+import {
+  Book,
+  Folder,
+  ClipboardCheck,
+  StatsReport,
+  Star,
+  ArrowUp,
+  Menu,
+  Home
+} from 'iconoir-react';
+
+// 主页组件
+const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="homepage">
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-inner">
+          <h1 className="site-title">猿人之家 - 硕士留学一站式信息平台</h1>
+          <div className="hero-sep" />
+          <p className="hero-tagline">
+            致力于为申请<span className="highlight">美英港新加坡澳商科硕士项目</span>的同学减少信息差
+          </p>
+        </div>
+        <p className="hero-sub-row">
+          涵盖 Finance、Business Analytics、Economics、Data Science、Management、Fintech、Marketing 等商科交叉项目
+        </p>
+      </section>
+
+      {/* 四大核心功能 */}
+      <section className="features-section">
+        <div className="features-label">四大核心功能</div>
+        <div className="features-grid">
+          <div className="feature-card clickable" onClick={onMenuClick}>
+            <div className="feature-row">
+              <div className="feature-icon"><Book width={18} height={18} color="var(--morandi-sage)" /></div>
+              <h3>文章库</h3>
+            </div>
+            <p>申请经验、院校分析、行业调研</p>
+          </div>
+
+          <div className="feature-card clickable" onClick={() => navigate('/selector')}>
+            <div className="feature-row">
+              <div className="feature-icon"><Folder width={18} height={18} color="var(--morandi-info)" /></div>
+              <h3>信息库</h3>
+            </div>
+            <p>505+ 项目数据，持续更新</p>
+          </div>
+
+          <div className="feature-card disabled">
+            <div className="feature-row">
+              <div className="feature-icon"><ClipboardCheck width={18} height={18} color="var(--morandi-warning)" /></div>
+              <h3>选校报告</h3>
+            </div>
+            <p>个性化选校建议与规划</p>
+          </div>
+
+          <div className="feature-card clickable" onClick={() => navigate('/enhanced-tracker')}>
+            <div className="feature-row">
+              <div className="feature-icon"><StatsReport width={18} height={18} color="var(--morandi-success)" /></div>
+              <h3>申请跟踪</h3>
+            </div>
+            <p>申请季进度管理（自用版）</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 网站信息区域 */}
+      <section className="site-info">
+        <div className="info-section">
+          <h3>关于网站内容：</h3>
+          <p>是"猿人安妮"账号之前的xhs文章+实时更新的其他同学就读体验整理+实时更新的官网，初衷是让想申请econ以及商科美硕的同学们更加了解项目与专业信息，了解申请流程，从而为自己做出合适的留学选择。（当然我也很高兴以这种方式和大家认识！）</p>
+        </div>
+
+        <div className="info-section">
+          <h3>关于网站开发：</h3>
+          <p>猿人独立开发与维护。</p>
+          <p>（当然我自己对设计和端到端还在探索啦..）</p>
+        </div>
+
+        <div className="info-section">
+          <h3>关于我 ：）</h3>
+          <p>我是Anna, Cornell AEM硕士，中农2+2本科，现在base北京，二级买投研新兵。</p>
+          <p>俺有自己的主业，非各种中介的利益相关方，所以分享内容也没啥利益导向，</p>
+          <p>欢迎xhs，linkedin留言sayhi，</p>
+        </div>
+
+        <div className="contact-section">
+          <p>⟐ 欢迎投稿与合作：annie.cao1206@gmail.com</p>
+          <div className="social-buttons">
+            <a
+              href="https://www.linkedin.com/in/mingyuecao/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-btn linkedin"
+            >
+              ⧨ LinkedIn
+            </a>
+            <a
+              href="https://www.xiaohongshu.com/user/profile/5d2140e5000000001103bb42?xsec_token=ABOMil5j1znwtivmC_qZCiFFSqp_pX60pRkQHYUOs0UdA%3D&xsec_source=pc_search"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-btn xiaohongshu"
+            >
+              ⧖ 小红书
+            </a>
+        
+            <a href="mailto:annie.cao1206@gmail.com" className="social-btn email">
+              ⟐ 邮件联系
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 更新提示 */}
+      <section className="update-notice">
+        <p>本站内容会持续更新, 谢谢大家的关注，也欢迎大家分享～</p>
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="back-to-top"
+        >
+          <ArrowUp width={13} height={13} style={{ marginRight: '0.3rem' }} />
+          返回顶部
+        </button>
+      </section>
+
+      {/* 版权信息 */}
+      <footer className="site-footer">
+        <p>© 2026 猿人之家 · 由 Anna 独立开发与维护</p>
+      </footer>
+    </div>
+  );
+};
+
+// 导航组件
+const Navigation: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => {
+  return (
+    <nav className="main-nav">
+      <div className="nav-container">
+        <div className="nav-left">
+          <button className="menu-button" onClick={onMenuClick}>
+            <Menu width={18} height={18} />
+          </button>
+          <Link to="/" className="nav-logo">
+            <Home width={20} height={20} style={{ marginRight: '0.5rem' }} />
+            猿人之家
+          </Link>
+        </div>
+        <div className="nav-center">
+          <div className="nav-features">
+            <button className="nav-feature" onClick={onMenuClick} title="文章库">
+              <Book width={16} height={16} /> <span>文章库</span>
+            </button>
+            <Link to="/selector" className="nav-feature" title="信息库">
+              <Folder width={16} height={16} /> <span>信息库</span>
+            </Link>
+            <div className="nav-feature disabled" title="选校报告（即将推出）">
+              <ClipboardCheck width={16} height={16} /> <span>选校报告</span>
+            </div>
+            <Link to="/enhanced-tracker" className="nav-feature" title="申请跟踪">
+              <StatsReport width={16} height={16} /> <span>申请跟踪</span>
+            </Link>
+          </div>
+        </div>
+        <div className="nav-right">
+          <Link to="/favorites" className="nav-link favorites-link">
+            <Star width={16} height={16} /> <span>收藏</span>
+          </Link>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+// 主应用组件
+const App: React.FC = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+  };
+
+  return (
+    <Router>
+      <div className="App">
+        <Navigation onMenuClick={toggleSidebar} />
+        <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+        <main className={`main-content ${sidebarOpen ? 'sidebar-open' : ''}`}>
+          <Routes>
+            <Route path="/" element={<HomePage onMenuClick={toggleSidebar} />} />
+            <Route path="/selector" element={<ErrorBoundary><SelectorApp /></ErrorBoundary>} />
+            <Route path="/favorites" element={<ErrorBoundary><FavoritesPage /></ErrorBoundary>} />
+            <Route path="/article/:category/:filename" element={<ErrorBoundary><ArticleView /></ErrorBoundary>} />
+            <Route path="/tracker" element={<ErrorBoundary><ApplicationTracker /></ErrorBoundary>} />
+            <Route path="/enhanced-tracker" element={<ErrorBoundary><EnhancedApplicationTracker /></ErrorBoundary>} />
+          </Routes>
+        </main>
+        
+        <Analytics />
+
+      </div>
+    </Router>
+  );
+};
+
+export default App;

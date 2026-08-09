@@ -1,0 +1,675 @@
+/* 3��*h�p�r�7 */
+
+/* (;Q����p�ri�� */
+:root {
+  /* �p�;r� */
+  --morandi-beige: #d4c5a9;
+  --morandi-brown: #c9b896;
+  --morandi-sage: #b5a082;
+  --morandi-taupe: #a89478;
+  --morandi-stone: #9d8869;
+  
+  /* �ri�p�H,	 */
+  --morandi-success: #a8c5a0;    /* Ԍ�r */
+  --morandi-warning: #d4b896;    /* ԌYr */
+  --morandi-info: #9bb3c7;       /* Ԍ�r */
+  --morandi-danger: #c7a0a0;     /* Ԍ�r */
+  --morandi-purple: #b8a5c7;     /* Ԍ+r */
+  
+  /* �or */
+  --morandi-bg-primary: #fefcfa;
+  --morandi-bg-secondary: #f7f4f0;
+  --morandi-bg-tertiary: #f0ede8;
+  
+  /* �,r */
+  --morandi-text-primary: #4a453f;
+  --morandi-text-secondary: #6b635a;
+  --morandi-text-muted: #8b8680;
+}
+
+/* �*h�h */
+.application-tracker {
+  background-color: var(--morandi-bg-primary);
+  color: var(--morandi-text-primary);
+}
+
+/* h<7 */
+.tracker-table {
+  border-collapse: collapse;
+  width: 100%;
+  background-color: var(--morandi-bg-primary);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.tracker-table th {
+  background: var(--morandi-bg-tertiary);
+  color: var(--morandi-text-secondary);
+  padding: 9px 8px;
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--morandi-beige);
+}
+
+.tracker-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--morandi-bg-tertiary);
+}
+
+.tracker-table tr:nth-child(even) {
+  background-color: var(--morandi-bg-secondary);
+}
+
+.tracker-table tr:nth-child(odd) {
+  background-color: var(--morandi-bg-primary);
+}
+
+.tracker-table tr:hover {
+  background-color: var(--morandi-bg-tertiary);
+}
+
+/* �P� */
+.recommendation-completed {
+  background-color: rgba(168, 197, 160, 0.3) !important; /* Ԍ�r�o */
+}
+
+/* ն */
+.test-completed {
+  background-color: rgba(168, 197, 160, 0.3) !important; /* Ԍ�r�o */
+}
+
+.test-not-taken {
+  background-color: var(--morandi-bg-primary) !important;
+}
+
+/* 	�7͙ */
+.tracker-btn-primary {
+  background-color: var(--morandi-sage) !important;
+  border-color: var(--morandi-sage) !important;
+  color: white !important;
+}
+
+.tracker-btn-primary:hover {
+  background-color: var(--morandi-taupe) !important;
+  border-color: var(--morandi-taupe) !important;
+}
+
+.tracker-btn-success {
+  background-color: var(--morandi-success) !important;
+  border-color: var(--morandi-success) !important;
+  color: white !important;
+}
+
+.tracker-btn-info {
+  background-color: var(--morandi-info) !important;
+  border-color: var(--morandi-info) !important;
+  color: white !important;
+}
+
+.tracker-btn-warning {
+  background-color: var(--morandi-warning) !important;
+  border-color: var(--morandi-warning) !important;
+  color: white !important;
+}
+
+.tracker-btn-purple {
+  background-color: var(--morandi-purple) !important;
+  border-color: var(--morandi-purple) !important;
+  color: white !important;
+}
+
+.tracker-btn-danger {
+  background-color: var(--morandi-danger) !important;
+  border-color: var(--morandi-danger) !important;
+  color: white !important;
+}
+
+/* ���	� */
+.add-test-btn {
+  font-size: 0.6rem;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.add-test-toefl {
+  background-color: var(--morandi-info) !important;
+}
+
+.add-test-toefl:hover {
+  background-color: var(--morandi-stone) !important;
+}
+
+.add-test-ielts {
+  background-color: var(--morandi-success) !important;
+}
+
+.add-test-ielts:hover {
+  background-color: var(--morandi-stone) !important;
+}
+
+.add-test-gre {
+  background-color: var(--morandi-purple) !important;
+}
+
+.add-test-gre:hover {
+  background-color: var(--morandi-stone) !important;
+}
+
+.add-test-gmat {
+  background-color: var(--morandi-warning) !important;
+}
+
+.add-test-gmat:hover {
+  background-color: var(--morandi-stone) !important;
+}
+
+/* �~ */
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-not-open {
+  background-color: rgba(139, 134, 128, 0.2);
+  color: var(--morandi-text-secondary);
+}
+
+.status-in-progress {
+  background-color: rgba(212, 184, 150, 0.3);
+  color: var(--morandi-stone);
+}
+
+.status-submitted {
+  background-color: rgba(168, 197, 160, 0.3);
+  color: var(--morandi-success);
+}
+
+.status-admitted {
+  background-color: rgba(168, 197, 160, 0.5);
+  color: var(--morandi-success);
+}
+
+.status-rejected {
+  background-color: rgba(199, 160, 160, 0.3);
+  color: var(--morandi-danger);
+}
+
+/* B�~ */
+.tier-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.tier-lottery {
+  background-color: rgba(199, 160, 160, 0.3);
+  color: var(--morandi-danger);
+}
+
+.tier-reach {
+  background-color: rgba(212, 184, 150, 0.3);
+  color: var(--morandi-warning);
+}
+
+.tier-target {
+  background-color: rgba(168, 197, 160, 0.3);
+  color: var(--morandi-success);
+}
+
+.tier-safety {
+  background-color: rgba(155, 179, 199, 0.3);
+  color: var(--morandi-info);
+}
+
+/* !F7 */
+.tracker-modal-overlay {
+  background: rgba(74, 69, 63, 0.5) !important;
+}
+
+.tracker-modal-content {
+  background-color: var(--morandi-bg-primary) !important;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(181, 160, 130, 0.18);
+}
+
+.tracker-modal-header {
+  background: var(--morandi-bg-tertiary) !important;
+  color: var(--morandi-text-primary) !important;
+  border-radius: 8px 8px 0 0;
+  border-top: 3px solid var(--morandi-taupe);
+}
+
+/* ߡaG */
+.statistics-card {
+  background: var(--morandi-bg-primary);
+  border: 1px solid var(--morandi-bg-tertiary);
+  border-radius: 6px;
+  border-top: 2.5px solid var(--morandi-taupe);
+}
+
+.statistics-card .card-header {
+  background: var(--morandi-bg-tertiary);
+  color: var(--morandi-text-primary);
+  border-bottom: 1px solid var(--morandi-beige);
+}
+
+/* ۦa */
+.progress-bar {
+  background: var(--morandi-sage) !important;
+}
+
+/*  d	� */
+.delete-btn {
+  background-color: var(--morandi-danger) !important;
+  border: none;
+  color: white;
+  padding: 0 4px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+
+.delete-btn:hover {
+  background-color: var(--morandi-stone) !important;
+}
+
+/* ��:�, */
+.all-tests-added {
+  font-size: 0.6rem;
+  color: var(--morandi-text-muted);
+  padding: 2px 4px;
+  font-style: italic;
+}
+
+/* tracker page layout */
+.tracker-page-wrapper {
+  padding: 1.2rem 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.tracker-header {
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(181,160,130,0.15);
+  padding-bottom: 1rem;
+}
+
+.tracker-breadcrumb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.tracker-breadcrumb a,
+.tracker-breadcrumb-links a {
+  color: var(--morandi-text-secondary);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.tracker-breadcrumb a:hover,
+.tracker-breadcrumb-links a:hover {
+  color: var(--morandi-text-primary);
+}
+
+.tracker-breadcrumb-links {
+  display: flex;
+  gap: 1.2rem;
+  font-size: 0.82rem;
+}
+
+.tracker-breadcrumb-sep {
+  color: var(--morandi-text-muted);
+  margin: 0 0.3rem;
+}
+
+.tracker-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.tracker-title-row h1 {
+  font-size: 1.1rem;
+  color: var(--morandi-text-primary);
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tracker-count-badge {
+  font-size: 0.72rem;
+  background: var(--morandi-bg-tertiary);
+  color: var(--morandi-text-secondary);
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  border: 1px solid var(--morandi-beige);
+  font-weight: 500;
+}
+
+.tracker-subtitle {
+  font-size: 0.8rem;
+  color: var(--morandi-text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.tracker-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tracker-view-switcher {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tracker-view-btn {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--morandi-beige);
+  background: white;
+  color: var(--morandi-text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.15s;
+}
+
+.tracker-view-btn.active {
+  background: var(--morandi-text-primary);
+  color: white;
+  border-color: var(--morandi-text-primary);
+}
+
+.tracker-sort-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--morandi-text-muted);
+}
+
+.tracker-sort-row select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--morandi-beige);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  background: white;
+  color: var(--morandi-text-primary);
+}
+
+.tracker-import-btn {
+  padding: 0.35rem 0.85rem;
+  background: white;
+  color: var(--morandi-text-primary);
+  border: 1px solid var(--morandi-beige);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.15s;
+}
+
+.tracker-import-btn:hover {
+  background: var(--morandi-bg-tertiary);
+  border-color: var(--morandi-taupe);
+}
+
+/* loading state */
+.tracker-loading .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  gap: 0.5rem;
+}
+
+.loading-spinner-css {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--morandi-bg-tertiary);
+  border-top-color: var(--morandi-taupe);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 0.5rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 0.9rem;
+  color: var(--morandi-text-primary);
+}
+
+.loading-sub {
+  font-size: 0.78rem;
+  color: var(--morandi-text-muted);
+}
+
+/* empty state */
+.tracker-empty-state {
+  padding: 2.5rem 2rem;
+  border-top: 2.5px solid var(--morandi-beige);
+  background: white;
+  border-radius: 6px;
+  border: 1px solid rgba(181,160,130,0.15);
+  border-top: 2.5px solid var(--morandi-taupe);
+}
+
+.tracker-empty-state h2 {
+  font-size: 1rem;
+  color: var(--morandi-text-primary);
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.tracker-empty-desc {
+  font-size: 0.82rem;
+  color: var(--morandi-text-muted);
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
+  max-width: 540px;
+}
+
+.tracker-empty-desc li {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tracker-empty-desc li::before {
+  content: "—";
+  margin-right: 0.4rem;
+  opacity: 0.5;
+}
+
+.tracker-empty-notice {
+  padding: 0.6rem 0.9rem;
+  background: rgba(168,197,160,0.12);
+  border: 1px solid rgba(168,197,160,0.3);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: var(--morandi-text-secondary);
+  margin-bottom: 1.2rem;
+}
+
+.tracker-empty-tip {
+  padding: 0.6rem 0.9rem;
+  background: var(--morandi-bg-secondary);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: var(--morandi-text-muted);
+  margin-top: 1rem;
+  border-left: 2px solid var(--morandi-beige);
+}
+
+.tracker-empty-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tracker-empty-btn-primary {
+  padding: 0.4rem 1rem;
+  background: var(--morandi-text-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+
+.tracker-empty-btn-primary:hover {
+  opacity: 0.85;
+}
+
+.tracker-empty-btn-secondary {
+  padding: 0.4rem 1rem;
+  background: white;
+  color: var(--morandi-text-primary);
+  border: 1px solid var(--morandi-beige);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+
+.tracker-empty-btn-secondary:hover {
+  background: var(--morandi-bg-tertiary);
+}
+
+/* export / import buttons */
+.tracker-data-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tracker-export-btn,
+.tracker-import-label {
+  padding: 0.3rem 0.7rem;
+  background: white;
+  color: var(--morandi-text-secondary);
+  border: 1px solid var(--morandi-beige);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tracker-export-btn:hover,
+.tracker-import-label:hover {
+  background: var(--morandi-bg-tertiary);
+  border-color: var(--morandi-taupe);
+}
+
+/* kanban card */
+.kanban-card {
+  background: white;
+  border-radius: 5px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(181, 160, 130, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: grab;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.kanban-card.is-dragging {
+  box-shadow: 0 8px 20px rgba(181, 160, 130, 0.2);
+  transform: rotate(1.5deg) scale(1.02);
+}
+
+.kanban-card-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--morandi-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 3px;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.kanban-card-delete:hover {
+  color: var(--morandi-danger);
+}
+
+.kanban-card-header {
+  margin-bottom: 0.5rem;
+  padding-right: 16px;
+}
+
+.kanban-card-university {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--morandi-text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.kanban-card-program {
+  font-size: 0.78rem;
+  color: var(--morandi-text-secondary);
+  line-height: 1.3;
+}
+
+.kanban-badges {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kanban-badge {
+  padding: 0.12rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.kanban-progress {
+  margin-top: 0.5rem;
+}
+
+.kanban-progress-dots {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 0.2rem;
+}
+
+.kanban-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.kanban-progress-label {
+  font-size: 0.6rem;
+  color: var(--morandi-text-muted);
+}

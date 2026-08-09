@@ -1,0 +1,537 @@
+================================================================================
+  猿人之家 — 前端改动技术交接文档
+  目标读者：准备接手或深入学习本项目的前端开发工程师
+  覆盖范围：本轮全部改动（设计重构 + 架构优化）
+================================================================================
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 1 · 技术栈说明
+────────────────────────────────────────────────────────────────────────────────
+
+本项目是一个纯前端 SPA（Single Page Application），没有独立后端。
+
+  语言        TypeScript + React（JSX 写成 TSX）
+  路由        React Router v6（BrowserRouter + Routes + Route）
+  样式        原生 CSS，无 UI 框架（Bootstrap/Tailwind 均未使用）
+  图标        Iconoir React（SVG 图标组件，从 iconoir-react 导入）
+  数据来源    Google Sheets 导出的公开 CSV，通过 fetch 直接读取
+  持久化      localStorage（用户的收藏、申请跟踪数据全存浏览器本地）
+  部署        Vercel（通过 @vercel/analytics 接入流量分析）
+  测试        Jest + @testing-library/react（create-react-app 自带配置）
+
+项目目录结构（关键部分）：
+
+  src/
+  ├── App.tsx               主路由文件，包含 HomePage / Navigation 组件
+  ├── App.css               全局样式，CSS 变量（颜色系统）在此定义
+  ├── components/
+  │   ├── SelectorApp.tsx        信息库主页面
+  │   ├── SelectorApp.css        信息库样式
+  │   ├── EnhancedApplicationTracker.tsx   申请跟踪主组件
+  │   ├── DraggableKanbanView.tsx          看板视图
+  │   ├── DetailedTableView.tsx            详细表格视图
+  │   ├── ApplicationTracker.css           跟踪器公共样式
+  │   ├── ErrorBoundary.tsx     ← 本轮新增
+  │   └── ...
+  └── utils/
+      ├── enhancedApplicationStorage.ts    申请数据的 localStorage 封装类
+      └── enhancedApplicationStorage.test.ts  ← 本轮新增
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 2 · 设计重构：从"大卡片"到"复古紧凑"风格
+────────────────────────────────────────────────────────────────────────────────
+
+背景：原始样式使用了大 padding、渐变背景、居中堆叠布局，视觉上是典型的
+"振动编程美学"（vibecoding style）——适合展示但信息密度极低。
+重构目标是提高信息密度，让用户一眼扫到数据，而不是欣赏设计。
+
+核心设计原则（贯穿全部改动）：
+  1. border-top: 2.5px solid  作为卡片唯一装饰，替代 box-shadow 和渐变
+  2. 字号全面下调，section header 用 0.68~0.72rem + uppercase + letter-spacing
+  3. padding 从 2rem 降到 0.9~1rem
+  4. 色彩只用 CSS 变量（--morandi-* 系列），不在组件里硬编码颜色值
+
+
+2-1  首页重构（App.tsx + App.css）
+─────────────────────────────────
+
+问题：hero section 占据视口 60% 以上，4 个功能卡片每个都是独立白色大卡片，
+      页面需要大量滚动才能看到内容区。
+
+改动位置：src/App.tsx  和  src/App.css
+
+App.tsx 改动：
+  - Hero 从垂直堆叠改为横向 flex 行布局（hero-inner 类）
+  - h1 从单独占一行，改为与 hero-sep 分隔线、hero-tagline 并排
+  - 功能卡片内部从"图标居中 + 标题 + 描述"竖排，改为"图标+标题"同行
+    （新增 feature-row div）
+  - 底部 site-info 从单列改为 3 列 CSS Grid
+  - 联系方式区改为横向 flex，社交按钮从圆角大按钮改为小 chip 形态
+  - 年份 2025 → 2026
+
+  关键代码模式：
+    <div className="hero-inner">           ← flex row, align-items: baseline
+      <h1 className="site-title">...</h1>
+      <div className="hero-sep" />         ← 1px 竖线分隔符
+      <p className="hero-tagline">...</p>
+    </div>
+
+App.css 改动：
+  - .site-title: font-size 从 2.5rem → 1.55rem
+  - .feature-card: 移除 background/box-shadow，加 border-top: 2.5px solid
+  - .site-info: 改为 grid-template-columns: repeat(3, 1fr)
+  - .info-section h3: font-size: 0.72rem; text-transform: uppercase
+  - .update-notice: 改为 flex row（文字和返回顶部按钮并排）
+  - 新增 CSS 变量：--text-muted / --border-subtle / --border-mid
+
+
+2-2  信息库重构（SelectorApp.tsx + SelectorApp.css）
+──────────────────────────────────────────────────────
+
+问题 A：数据库 header 距导航栏太远
+  根因：.selector-app 有 padding-top: 80px（原来是为了固定定位的 nav 留空间）。
+        但本项目的 nav 是 position: sticky，不是 position: fixed。
+        sticky 元素不脱离文档流，所以内容区不需要额外顶部空间。
+
+  改动：SelectorApp.css 删除 .selector-app 的 padding-top: 80px，
+        以及对应的移动端 padding-top: 70px 覆盖规则。
+
+  关键概念：
+    position: fixed  → 脱离文档流，内容区需要 padding-top 补偿
+    position: sticky → 不脱离文档流，内容自然跟在 sticky 元素后面
+    两者混淆是常见错误，排查时看 computed styles 里 position 的值。
+
+问题 B：节目卡片是"大卡片"风格
+  改动：SelectorApp.css 中
+    .program-card: 移除渐变/阴影，加 border-top: 2.5px solid var(--border-mid)
+    hover 状态：border-top-color 变为 primary-color + translateY(-2px)
+    .qs-label: 从实色背景改为透明 + 细边框（chip 形态）
+    .program-key-info: padding 从 1rem → 0.5rem 0.7rem
+    .programs-list gap: 从 1.5rem → 0.7rem
+
+问题 C：详情弹窗不适合快速浏览
+  原始布局：字段按 section 竖向排列，需要上下滚动才能看完所有信息。
+
+  改动：SelectorApp.css 和 SelectorApp.tsx 中的 modal 部分
+    .detail-grid: display: grid; grid-template-columns: repeat(3, 1fr); gap: 0
+    .detail-item: 每格有 border-right + border-bottom，形成表格视觉
+    .detail-section h3: font-size: 0.67rem; text-transform: uppercase;
+                        background: rgba(181,160,130,0.06)（轻微底色做分组）
+
+    效果：所有字段一屏可见，像电子表格一样，不需要滚动。
+
+问题 D：换页按钮点击后页面停留在底部
+  原因：只更新了当前页码 state，没有滚动位置的处理。
+
+  改动：SelectorApp.tsx 中加载更多按钮的 onClick 增加：
+    document.querySelector('.results-section')?.scrollTo({ top: 0, behavior: 'smooth' })
+
+  注意用 optional chaining (?.) 防止 querySelector 返回 null 时报错。
+
+
+2-3  申请跟踪重构（EnhancedApplicationTracker.tsx + ApplicationTracker.css
+                   + DraggableKanbanView.tsx）
+────────────────────────────────────────────────────────────────────────────────
+
+问题 A：大量 emoji 图标（📋⭐🔍🎯📝👥📄🎭🏆📊⏰💡📥🎉）
+  这些是 Unicode 字符，不是图标库，在不同操作系统/浏览器渲染结果不一致
+  （iOS 和 Android/Windows 同一个 emoji 的字形完全不同），在技术产品中
+  应该避免，统一使用 SVG 图标库（本项目用 iconoir-react）或纯文字。
+
+  改动：EnhancedApplicationTracker.tsx 全局替换
+    - 所有 emoji 前缀从 JSX 文本中删除
+    - ⭐ → 文字"我的收藏"，🔍 → 文字"项目筛选器"
+    - 📋 loading spinner → CSS 动画 spinner（见下）
+    - 功能列表的 bullet emoji → CSS ::before { content: "—" }
+
+问题 B：loading 状态用 emoji 做 spinner
+  原始代码：
+    <div style={{ fontSize: '3rem', animation: 'pulse 1.5s ease-in-out infinite' }}>
+      📋
+    </div>
+
+  改动：用 CSS border-radius + border-top-color 做旋转 spinner：
+    .loading-spinner-css {
+      width: 24px; height: 24px;
+      border: 2px solid var(--morandi-bg-tertiary);
+      border-top-color: var(--morandi-taupe);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+  这是标准做法，无需任何依赖，各平台渲染完全一致。
+
+问题 C：大量 inline style 让样式逻辑散落在 TSX 里
+  原始问题：组件里有数百行 style={{ fontSize: ..., color: ..., padding: ... }}
+  这使得：
+    1. CSS 变量系统形同虚设（变量定义在 CSS 里，但没人用）
+    2. 无法复用样式（每次都重写相同的 style 对象）
+    3. 无法在浏览器 DevTools 里统一查看/修改样式
+
+  改动原则：只有"运行时计算的值"才保留 inline style（如动态颜色）。
+            静态布局、间距、字体等全部移到 CSS 类。
+
+  具体改动：ApplicationTracker.css 新增大量类：
+    .tracker-page-wrapper, .tracker-header, .tracker-breadcrumb,
+    .tracker-title-row, .tracker-count-badge, .tracker-subtitle,
+    .tracker-toolbar, .tracker-view-switcher, .tracker-view-btn,
+    .tracker-sort-row, .tracker-import-btn,
+    .kanban-card, .kanban-card-delete, .kanban-card-header,
+    .kanban-card-university, .kanban-card-program,
+    .kanban-badges, .kanban-badge, .kanban-progress,
+    .kanban-progress-dots, .kanban-dot, .kanban-progress-label
+
+  DraggableKanbanView.tsx 的 ApplicationCard 组件：
+    所有 style={{ ... }} → className="kanban-*"
+    仅保留 style={{ backgroundColor: STATUS_COLORS[status] + '20' }}
+    因为颜色值是运行时从 STATUS_COLORS 映射取得的，CSS 无法提前知道。
+
+问题 D：渐变背景（linear-gradient）滥用
+  原始代码：
+    .tracker-table th { background: linear-gradient(135deg, ...) }
+    .tracker-modal-header { background: linear-gradient(135deg, ...) }
+    .statistics-card .card-header { background: linear-gradient(135deg, ...) }
+
+  改动：全部替换为 var(--morandi-bg-tertiary)（浅色实色背景）
+        modal-header 改为 border-top: 3px solid var(--morandi-taupe)
+        statistics-card 改为 border-top: 2.5px solid var(--morandi-taupe)
+
+  原因：渐变在复古/印刷风格中不协调；flat 颜色性能更好；
+        "装饰感"改为靠 border-top 线条承载，更克制。
+
+问题 E：主容器 padding 靠 inline style 控制
+  原始：<div className="application-tracker" style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto' }}>
+  改动：改为 className="application-tracker tracker-page-wrapper"，
+        .tracker-page-wrapper 在 CSS 里定义 padding 和 max-width。
+  原因：max-width + margin: 0 auto 是页面级布局，属于 CSS 职责范围。
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 3 · 架构优化：5 个改动，逐条说明原因
+────────────────────────────────────────────────────────────────────────────────
+
+这 5 个改动不影响任何功能，纯粹是代码质量 / 健壮性问题。
+
+
+3-1  添加 ErrorBoundary（错误边界）
+───────────────────────────────────
+
+改动文件：
+  - 新建 src/components/ErrorBoundary.tsx
+  - src/App.tsx 的 Routes 里，每个 Route 的 element 包一层 <ErrorBoundary>
+
+为什么要改：
+  React 的错误有两类：
+    A. 数据加载失败（fetch 报错、JSON 解析失败）→ 可以用 try/catch + state 处理
+    B. 渲染时 JavaScript 异常（组件 render 抛错）→ 只能用 ErrorBoundary 捕获
+
+  如果没有 ErrorBoundary，一个子组件渲染出错会导致整个 App 白屏，
+  用户看不到任何提示，也没有重试机会。
+
+  ErrorBoundary 是 React 里少数必须用 class component 实现的场景，
+  因为它依赖 static getDerivedStateFromError() 和 componentDidCatch() 生命周期，
+  函数组件目前没有对应的 hooks 实现。
+
+  改动后效果：任何路由出错 → 显示"页面渲染出错 + 重试按钮"，其他路由不受影响。
+
+ErrorBoundary.tsx 关键代码解释：
+  static getDerivedStateFromError(error: Error): State
+    → 这是静态方法，React 在子组件抛出异常时调用，返回的对象会 merge 进 state
+    → 这里把 hasError 设为 true，触发 render 里的 fallback UI
+
+  componentDidCatch(error, info)
+    → 在 getDerivedStateFromError 之后调用，可以在这里上报错误到监控系统
+    → 本项目只做了 console.error，生产环境可以接入 Sentry 等
+
+
+3-2  Export / Import JSON（数据备份与恢复）
+──────────────────────────────────────────
+
+改动文件：
+  - src/utils/enhancedApplicationStorage.ts  新增 exportToJSON() 和 importFromJSON()
+  - src/components/EnhancedApplicationTracker.tsx  新增 handleExportJSON / handleImportJSON 函数
+  - EnhancedTrackerHeader 组件新增 onExport / onImportJSON props，工具栏加两个按钮
+
+为什么要改：
+  localStorage 有以下固有缺陷：
+    1. 容量限制约 5MB，超出会 setItem 静默失败
+    2. 绑定浏览器 + 域名，换电脑、换浏览器、无痕模式数据全没
+    3. 用户清缓存数据不可恢复
+
+  对于申请跟踪这种"用户花时间填写的重要数据"，只存 localStorage 是不够的。
+  最低要求是提供导出手段，让用户自己管理备份。
+
+  这比接后端要简单得多：不需要服务器、不需要账号系统，用户把 JSON 文件存本地即可。
+
+实现原理：
+
+  导出（exportToJSON）：
+    1. 从 localStorage 取出原始 JSON 字符串（本来就是我们 saveApplications 时存进去的）
+    2. JSON.stringify 美化缩进（null, 2），方便人工阅读
+    3. 用 Blob + URL.createObjectURL 创建临时下载链接
+    4. 用程序 click 触发下载，然后 revokeObjectURL 释放内存
+
+    关键代码：
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `申请跟踪数据_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+    注意 revokeObjectURL 是释放临时 URL 的内存，不调用会内存泄漏。
+
+  导入（importFromJSON + handleImportJSON）：
+    1. UI 层：<input type="file" accept=".json"> 触发文件选择
+    2. FileReader.readAsText 读取文件内容为字符串
+    3. storageManager.importFromJSON 解析并校验格式
+    4. 成功后调用 loadApplications() 刷新页面 state
+    5. 文件 input 的 value 清空（e.target.value = ''），允许重复选同一个文件
+
+    关键校验：
+      if (!parsed.applications || !Array.isArray(parsed.applications)) {
+        throw new Error('无效的文件格式：缺少 applications 字段');
+      }
+    → 不能直接存进去，要先验证结构，防止用户导入无关 JSON 文件
+
+
+3-3  修复 TypeScript `any` 类型（renderSelect 泛型化）
+──────────────────────────────────────────────────────
+
+改动文件：src/components/DetailedTableView.tsx
+
+原始代码：
+  const renderSelect = (
+    appId: string,
+    field: string,
+    currentValue: any,      ← any
+    options: Record<string, string>,
+    onChange: (value: any) => void  ← any
+  ) => (...)
+
+改动后：
+  const renderSelect = <T extends string>(
+    appId: string,
+    field: string,
+    currentValue: T,
+    options: Record<string, string>,
+    onChange: (value: T) => void
+  ) => (
+    <select onChange={(e) => onChange(e.target.value as T)}>
+
+为什么要改：
+
+  any 的危害：
+    使用 any 等于关掉了 TypeScript 的类型检查。
+    比如调用方传入 ApplicationStatus 类型，但 onChange 拿到的是 any，
+    TypeScript 就无法检测调用方是否传了错误类型。
+
+    在这个函数里，currentValue 实际上是枚举值（ApplicationStatus / ApplicationTier /
+    DocumentStatus 等），onChange 的 value 也是对应枚举值。
+    用 any 意味着如果某处传错了类型，只有运行时才会出现 bug。
+
+  泛型 <T extends string> 的意思：
+    T 是一个占位符，调用时由编译器根据传入的 currentValue 自动推断。
+    extends string 表示 T 必须是 string 的子类型（枚举本质是 string）。
+    这样 onChange 的参数类型也变成 T，TypeScript 就能端对端追踪类型一致性。
+
+  e.target.value as T 是必要的：
+    DOM 的 e.target.value 类型永远是 string，TypeScript 无法自动推断为 T。
+    因为我们已经用 <option value={enumValue}> 限定了可选项，
+    所以在业务上这个 cast 是安全的。
+
+
+3-4  内联样式（Inline Style）迁移到 CSS 类
+─────────────────────────────────────────────
+
+改动文件：src/components/DraggableKanbanView.tsx（ApplicationCard 组件）
+          src/components/ApplicationTracker.css（新增 .kanban-* 系列类）
+
+为什么要改：
+
+  inline style 的三个核心问题：
+
+  问题 1 - 无法复用，维护成本高
+    style={{ padding: '0.7rem 0.8rem', borderRadius: '5px', ... }}
+    每次修改都要找到所有散落的地方，改一处漏一处。
+    CSS 类只需改一处，所有使用该类的元素同时更新。
+
+  问题 2 - CSS 变量系统失效
+    如果写 style={{ color: 'var(--morandi-text-primary)' }}，
+    字符串里的 CSS 变量确实能生效（浏览器会解析 style 属性里的 var()）。
+    但更常见的错误是直接写硬编码颜色 style={{ color: '#4a453f' }}，
+    完全绕过了 CSS 变量系统。写在 CSS 类里则强制使用变量。
+
+  问题 3 - 无法使用伪类（:hover, :focus, ::before 等）
+    inline style 不支持 :hover。进度点 .kanban-dot 的 tooltip，
+    删除按钮 .kanban-card-delete 的 hover 红色，都必须在 CSS 里写。
+
+  保留 inline style 的合理场景（本项目保留了以下）：
+    - 动态颜色值：style={{ backgroundColor: STATUS_COLORS[status] + '20' }}
+      因为颜色从 STATUS_COLORS 对象映射而来，运行时才确定，CSS 类无法覆盖。
+    - isDragging 时的 transform/box-shadow 也可以用 CSS + data 属性实现，
+      但此处用了 className={`kanban-card${isDragging ? ' is-dragging' : ''}`}，
+      在 CSS 里写 .kanban-card.is-dragging { ... }，这是标准的动态样式做法。
+
+
+3-5  单元测试（Unit Tests for EnhancedApplicationStorageManager）
+────────────────────────────────────────────────────────────────────
+
+改动文件：新建 src/utils/enhancedApplicationStorage.test.ts
+
+测试框架：Jest（由 create-react-app 预配置，package.json 里有 @types/jest）
+运行命令：npm test -- --watchAll=false（CI 模式，跑一次就退出）
+测试结果：12 个测试全部通过
+
+为什么要改：
+
+  这是本轮改动里最重要但最容易忽视的一项。
+
+  EnhancedApplicationStorageManager 是整个申请跟踪功能的数据核心：
+  所有的 save / get / delete / import / export 都在这里。
+  如果这里的逻辑出 bug，用户数据可能静默损坏，且错误难以重现。
+
+  没有测试的后果（真实发生过的类型问题）：
+    - 导入的 Date 字段有时是 string 有时是 Date 对象，不一致导致 UI 显示异常
+    - 修改 serializeApplication 时顺手改错了字段名，存进去的数据取不出来
+    - 数据迁移逻辑（validateAndMigrate）如果有 bug，只能等用户反馈
+
+  测试覆盖的关键行为：
+    1. 空状态：没有数据时返回 []，不报错
+    2. 容错：localStorage 里是损坏的 JSON 时返回 []，不崩溃
+    3. 往返完整性：存进去的数据取出来字段完整
+    4. 日期类型：取出来的日期是 Date 对象（不是字符串），
+       因为 JSON 序列化会把 Date 变成 string，需要 validateApplication 里还原
+    5. 删除精准性：删 id=a1 不影响 id=a2
+    6. export/import 往返：导出的 JSON 导回来数据不变
+    7. 格式校验：import 一个缺少 applications 字段的 JSON 应该抛出错误
+    8. 统计计数：getStatistics 返回的 total 和 byStatus 计数准确
+
+  如何 mock localStorage：
+    Jest 运行在 Node.js 环境，没有浏览器 API。
+    但 jest-environment-jsdom（CRA 默认配置）提供了 window.localStorage，
+    只是默认实现每次测试不清空。
+
+    正确做法是在 beforeEach 里 localStorageMock.clear()，
+    确保每个测试用例的起始状态是干净的（测试隔离原则）。
+
+    本测试用 Object.defineProperty(window, 'localStorage', { value: mock })
+    覆盖默认实现，用内存对象模拟，无副作用。
+
+  测试函数命名规范（本项目遵循）：
+    test('动词 + 条件 + 预期结果', () => { ... })
+    例如：'returns empty array when localStorage data is corrupt JSON'
+    这样失败时报错信息能直接告诉你哪个场景出问题。
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 4 · CSS 变量系统说明（理解全局样式的基础）
+────────────────────────────────────────────────────────────────────────────────
+
+项目有两套 CSS 变量，分别定义在两个文件里，要注意区分：
+
+  src/App.css 里的变量（全局主题）：
+    --primary-color: #8a956b      莫兰迪绿，主按钮、强调色
+    --accent-color: #a89070       次强调色
+    --text-muted: #9a9087
+    --border-subtle: rgba(181,160,130,0.15)
+    --border-mid: rgba(181,160,130,0.30)
+
+  src/components/ApplicationTracker.css 里的变量（Tracker 专属）：
+    --morandi-beige / --morandi-brown / --morandi-sage / --morandi-taupe
+    --morandi-success / --morandi-warning / --morandi-info / --morandi-danger
+    --morandi-bg-primary / --morandi-bg-secondary / --morandi-bg-tertiary
+    --morandi-text-primary / --morandi-text-secondary / --morandi-text-muted
+
+  两套变量有重叠但不完全相同。如果你在 Tracker 组件里使用 --primary-color，
+  它会从 App.css 的 :root 继承；如果使用 --morandi-sage，从 ApplicationTracker.css。
+
+  常见错误：
+    在 SelectorApp.css 里写了 var(--morandi-text-primary)，
+    但 --morandi-text-primary 是在 ApplicationTracker.css 里定义的，
+    SelectorApp 里没有引入那个文件 → 变量值为空，颜色失效。
+    解决：把通用变量统一放到 App.css 的 :root 里。
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 5 · 常见陷阱备忘
+────────────────────────────────────────────────────────────────────────────────
+
+5-1  React Router v6 的路由写法
+  v5 写法（错误）：<Route path="/selector"><SelectorApp /></Route>
+  v6 写法（正确）：<Route path="/selector" element={<SelectorApp />} />
+  本项目全部使用 v6。
+
+5-2  sticky 和 fixed 的区别
+  - position: fixed → 脱离文档流，不占位，需要 padding-top 补偿
+  - position: sticky → 不脱离文档流，子元素自然跟在后面
+  本项目 nav 是 sticky，所以页面内容区 不需要 额外 padding-top。
+  （之前 SelectorApp 有 padding-top: 80px 是错误的遗留）
+
+5-3  localStorage JSON 里的 Date 序列化问题
+  JSON.stringify(new Date())  → 字符串 "2026-01-01T00:00:00.000Z"
+  JSON.parse(...)             → 字符串，不是 Date 对象
+
+  所以 EnhancedApplicationStorageManager 里有专门的 validateDate 函数：
+    const validateDate = (dateStr: any): Date => {
+      const date = new Date(dateStr);  // 从字符串还原
+      return isNaN(date.getTime()) ? new Date() : date;
+    };
+
+  如果你直接对 app.dates.applicationDeadline 调用 .toLocaleDateString()，
+  但它实际上是字符串，就会报 TypeError。测试用例 4（dates 是 Date 对象）
+  就是专门防止这个问题回归的。
+
+5-4  URL.createObjectURL 使用后必须 revokeObjectURL
+  每次创建一个 Object URL 都会在浏览器内存里保留一个引用。
+  如果在循环里创建或者用户多次导出，不 revoke 会内存泄漏。
+
+5-5  ErrorBoundary 不能用函数组件实现（截至 React 18）
+  原因：React 团队还没有为 getDerivedStateFromError 提供对应的 hooks。
+  如果项目里其他组件全是函数组件，ErrorBoundary 是唯一例外，这是合理的。
+
+5-6  泛型函数在 TSX 文件里的写法
+  普通 TS 文件：function foo<T>(x: T): T { ... }  无歧义
+  TSX 文件里：  function foo<T>(x: T): T { ... }  也无歧义
+  但是箭头函数在 TSX 里有歧义：
+    const foo = <T>(x: T) => x   ← 编译器可能把 <T> 解析成 JSX 标签
+    解决方法 1：const foo = <T extends unknown>(x: T) => x
+    解决方法 2：const foo = <T,>(x: T) => x  （逗号消除歧义）
+
+  本项目的 renderSelect 用普通函数语法声明，不存在这个问题。
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 6 · 下一步可以做的事（按优先级）
+────────────────────────────────────────────────────────────────────────────────
+
+P0（功能完整性，当前有缺口）：
+  - 生产环境去掉 console.log（目前代码里有大量带 emoji 的 console.log）
+    → 最简单的做法：在 App.tsx 顶部加
+      if (process.env.NODE_ENV === 'production') console.log = () => {};
+
+P1（数据安全，localStorage 本身的问题）：
+  - 接入 Supabase（托管 Postgres + REST API，免费额度够用）
+    → 用户数据跨设备同步，不再依赖浏览器存储
+    → 需要实现注册/登录（Supabase 自带 Auth），这是一个完整的中型功能
+
+P2（代码质量）：
+  - 把 DetailedTableView 里剩余的 inline style 也移到 CSS 类
+    （目前表格 td 的 padding 还是 inline，逻辑上可以接受，但可以更干净）
+  - 两套 CSS 变量系统合并：把 ApplicationTracker.css 里的 --morandi-* 变量
+    也移到 App.css 的 :root，避免变量作用域混乱
+
+P3（性能）：
+  - 为 /selector 和 /enhanced-tracker 两个路由加 React.lazy + Suspense
+    实现代码分割，减小首屏 bundle 体积
+  - 迁移 react-beautiful-dnd → @dnd-kit/core（前者已停止维护）
+
+
+================================================================================
+文档结束
+写于 2026-05 · Claude Sonnet 4.6 协助生成
+================================================================================
