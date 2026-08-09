@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import './App.css';
 import SelectorApp from './components/SelectorApp';
@@ -7,7 +7,6 @@ import ArticleView from './components/ArticleView';
 import FavoritesPage from './components/FavoritesPage';
 import ApplicationTracker from './components/ApplicationTracker';
 import EnhancedApplicationTracker from './components/EnhancedApplicationTracker';
-import ErrorBoundary from './components/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 import {
   Book,
@@ -73,7 +72,7 @@ const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
               <div className="feature-icon"><StatsReport width={18} height={18} color="var(--morandi-success)" /></div>
               <h3>申请跟踪</h3>
             </div>
-            <p>申请季进度管理（自用版）</p>
+            <p>进度管理，不错过任何截止日期</p>
           </div>
         </div>
       </section>
@@ -82,24 +81,24 @@ const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
       <section className="site-info">
         <div className="info-section">
           <h3>关于网站内容：</h3>
-          <p>是"猿人安妮"账号之前的xhs文章+实时更新的其他同学就读体验整理+实时更新的官网，初衷是让想申请econ以及商科美硕的同学们更加了解项目与专业信息，了解申请流程，从而为自己做出合适的留学选择。（当然我也很高兴以这种方式和大家认识！）</p>
+          <p>是"猿人安妮"账号之前的xhs文章+实时更新的其他同学就读体验整理+实时更新的官网，初衷是让想申请econ以及商科美硕的同学们更加了解项目本身，了解申请流程，从而为自己设计求学之路。（当然我也很高兴以这种方式和大家认识！）</p>
         </div>
 
         <div className="info-section">
           <h3>关于网站开发：</h3>
-          <p>猿人独立开发与维护。</p>
-          <p>（当然我自己对设计和端到端还在探索啦..）</p>
+          <p>猿人独立开发。我一开始啥也不会只能用本地bracket手写，挂了一个自己喜欢的域名。</p>
+          <p>作为上过0节cs课的纯小白，我还在探索网页编辑，会慢慢改进的！</p>
         </div>
 
         <div className="info-section">
           <h3>关于我 ：）</h3>
-          <p>我是Anna, Cornell AEM硕士，中农2+2本科，现在base北京，二级买投研新兵。</p>
-          <p>俺有自己的主业，非各种中介的利益相关方，所以分享内容也没啥利益导向，</p>
-          <p>欢迎xhs，linkedin留言sayhi，</p>
+          <p>我是Anna, 一个Cornell AEM无名之辈，现在base ⚐，之前是全国一卷英语低分文科生，现在是总写不明白各种代码的⟁</p>
+          <p>俺有自己的主业，非各种中介的利益相关方，所以分享内容也没啥利益导向，就是自己做着玩玩～</p>
+          <p>如果有朋友需要更详细的问答 / 文书与选校建议，可以在xhs 猿人安妮上私信我，做一些小有偿答疑，服务menu在xhs商城</p>
         </div>
 
         <div className="contact-section">
-          <p>⟐ 欢迎投稿与合作：annie.cao1206@gmail.com</p>
+          <p>⟐ 欢迎投稿与合作：yuanrenannie@gmail.com</p>
           <div className="social-buttons">
             <a
               href="https://www.linkedin.com/in/mingyuecao/"
@@ -117,8 +116,20 @@ const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
             >
               ⧖ 小红书
             </a>
-        
-            <a href="mailto:annie.cao1206@gmail.com" className="social-btn email">
+            <button
+              onClick={() => {
+                const wechatId = 'yuanshenanna';
+                navigator.clipboard.writeText(wechatId).then(() => {
+                  alert('⟡ 微信号已复制到剪贴板！\n\n微信号：yuanshenanna\n（猿神安娜的全拼，是不是很好记？⧬）\n\n请在微信中添加好友时粘贴使用～');
+                }).catch(() => {
+                  alert('微信号：yuanshenanna\n（猿神安娜的全拼）\n\n请手动复制微信号添加好友～');
+                });
+              }}
+              className="social-btn wechat"
+            >
+              ⧩ 微信联系
+            </button>
+            <a href="mailto:yuanrenannie@gmail.com" className="social-btn email">
               ⟐ 邮件联系
             </a>
           </div>
@@ -127,7 +138,7 @@ const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
 
       {/* 更新提示 */}
       <section className="update-notice">
-        <p>本站内容会持续更新, 谢谢大家的关注，也欢迎大家分享～</p>
+        <p>本站内容会持续更新，现在网站在试运行阶段，谢谢大家的关注，也欢迎大家分享～</p>
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="back-to-top"
@@ -147,8 +158,16 @@ const HomePage: React.FC<{ onMenuClick?: () => void }> = ({ onMenuClick }) => {
 
 // 导航组件
 const Navigation: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <nav className="main-nav">
+    <nav className={`main-nav${scrolled ? ' nav-scrolled' : ''}`}>
       <div className="nav-container">
         <div className="nav-left">
           <button className="menu-button" onClick={onMenuClick}>
@@ -205,11 +224,11 @@ const App: React.FC = () => {
         <main className={`main-content ${sidebarOpen ? 'sidebar-open' : ''}`}>
           <Routes>
             <Route path="/" element={<HomePage onMenuClick={toggleSidebar} />} />
-            <Route path="/selector" element={<ErrorBoundary><SelectorApp /></ErrorBoundary>} />
-            <Route path="/favorites" element={<ErrorBoundary><FavoritesPage /></ErrorBoundary>} />
-            <Route path="/article/:category/:filename" element={<ErrorBoundary><ArticleView /></ErrorBoundary>} />
-            <Route path="/tracker" element={<ErrorBoundary><ApplicationTracker /></ErrorBoundary>} />
-            <Route path="/enhanced-tracker" element={<ErrorBoundary><EnhancedApplicationTracker /></ErrorBoundary>} />
+            <Route path="/selector" element={<SelectorApp />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/article/:category/:filename" element={<ArticleView />} />
+            <Route path="/tracker" element={<ApplicationTracker />} />
+            <Route path="/enhanced-tracker" element={<EnhancedApplicationTracker />} />
           </Routes>
         </main>
         

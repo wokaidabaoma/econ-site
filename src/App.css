@@ -35,11 +35,20 @@ body {
 .main-nav {
   background: var(--primary-gradient);
   color: white;
-  padding: 1rem 0;
+  padding: 0.6rem 0;
   box-shadow: var(--shadow-medium);
   position: sticky;
   top: 0;
   z-index: 1000;
+  transition: padding 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+.nav-scrolled {
+  padding: 0.35rem 0;
+  background: rgba(181, 160, 130, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.12);
 }
 
 .nav-container {
