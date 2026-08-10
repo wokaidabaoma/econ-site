@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import '../App.css';
 import './SelectorApp.css';
-import { useOptimizedCSV } from '../hooks/useOptimizedCSV';
 import { Search, OpenBook, Clock, Star, StarSolid } from 'iconoir-react';
 
 type ProjectType = {
@@ -31,9 +30,39 @@ type ProjectType = {
   [key: string]: any;
 };
 
+const SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kINLW00e-oPJB-a0M-kejB6PrGAhrKukuBViAHqxyPc/export?format=csv&gid=0&single=true&output=csv';
+
 const SelectorApp: React.FC = () => {
-  const csvUrl = 'https://docs.google.com/spreadsheets/d/1kINLW00e-oPJB-a0M-kejB6PrGAhrKukuBViAHqxyPc/export?format=csv&gid=0&single=true&output=csv';
-  const { data: programData, loading, error, retry } = useOptimizedCSV(csvUrl);
+  const [programData, setProgramData] = useState<ProjectType[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadData = () => {
+    setLoading(true);
+    setError(null);
+    fetch('/data/programs.json')
+      .then(r => {
+        if (!r.ok) throw new Error('static file not found');
+        return r.json();
+      })
+      .then((data: ProjectType[]) => { setProgramData(data); setLoading(false); })
+      .catch(() => {
+        // fallback: fetch live from Google Sheets during local dev
+        import('papaparse').then(Papa => {
+          fetch(`${SHEETS_CSV_URL}&t=${Date.now()}`)
+            .then(r => r.text())
+            .then(csv => {
+              const result = Papa.parse<ProjectType>(csv, { header: true, skipEmptyLines: true });
+              setProgramData(result.data);
+              setLoading(false);
+            })
+            .catch(() => { setError('数据加载失败，请刷新重试'); setLoading(false); });
+        });
+      });
+  };
+
+  useEffect(() => { loadData(); }, []);
+  const retry = loadData;
   
   // 筛选状态
   const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
